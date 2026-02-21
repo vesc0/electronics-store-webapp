@@ -114,40 +114,44 @@ const Orders = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <input
         type="text"
+        id="order-search"
+        name="order-search"
+        autoComplete="off"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
         placeholder="Search orders by customer name"
-        className="block w-full max-w-lg mx-auto border dark:border-gray-600 rounded-md px-4 py-2 mb-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+        className="block w-full max-w-lg mx-auto border dark:border-gray-600 rounded-md px-4 py-2 mb-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 text-sm sm:text-base"
       />
 
       {loading ? (
-        <p>Loading orders...</p>
+        <p className="text-center">Loading orders...</p>
       ) : error ? (
         <p className="text-red-500 text-center">{error}</p>
       ) : orders.length === 0 ? (
         <p className="text-center">No orders found.</p>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          {/* Desktop table view */}
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full border-collapse border-gray-300 dark:border-gray-600 mb-4 min-w-[800px]">
               <thead className="bg-gray-200 dark:bg-gray-800">
                 <tr>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Date</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Customer</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Ordered Items</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Delivery Fee</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Total Amount</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Payment</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Delivery</th>
-                  <th className="px-3 py-2 border-b dark:border-gray-600">Remove</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Date</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Customer</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Ordered Items</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Delivery Fee</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Total Amount</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Payment</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Delivery</th>
+                  <th className="px-3 py-2 border-b dark:border-gray-600 text-sm">Remove</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((order) => (
-                  <tr key={order._id} className="text-center">
+                  <tr key={order._id} className="text-center text-sm">
                     <td className="px-3 py-2 border-b dark:border-gray-600 break-words max-w-[120px]">
                       {new Date(order.date).toLocaleString()}
                     </td>
@@ -165,17 +169,20 @@ const Orders = () => {
                         ))}
                       </ul>
                     </td>
-                    <td className="px-3 py-2 border-b dark:border-gray-600 break-words max-w-[100px]">
+                    <td className="px-3 py-2 border-b dark:border-gray-600">
                       ${getDeliveryFee(order)}
                     </td>
-                    <td className="px-3 py-2 border-b dark:border-gray-600 break-words max-w-[100px]">
+                    <td className="px-3 py-2 border-b dark:border-gray-600">
                       ${order.totalAmount.toFixed(2)}
                     </td>
-                    <td className="px-3 py-2 text-center border-b dark:border-gray-600 break-words max-w-[150px]">
+                    <td className="px-3 py-2 text-center border-b dark:border-gray-600">
                       <div className="flex items-center justify-center gap-2">
                         {getPaymentIcon(order.paymentStatus)}
                         <select
-                          className="border dark:border-gray-600 rounded-md px-2 py-1 bg-white dark:bg-gray-700 dark:text-gray-100"
+                          id={`payment-status-${order._id}`}
+                          name="paymentStatus"
+                          autoComplete="off"
+                          className="border dark:border-gray-600 rounded-md px-2 py-1 bg-white dark:bg-gray-700 dark:text-gray-100 text-sm"
                           value={order.paymentStatus}
                           onChange={(e) =>
                             updateStatus(order._id, "paymentStatus", e.target.value)
@@ -189,9 +196,12 @@ const Orders = () => {
                         </select>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-center border-b dark:border-gray-600 break-words max-w-[150px]">
+                    <td className="px-3 py-2 text-center border-b dark:border-gray-600">
                       <select
-                        className={`px-2 py-1 rounded ${order.deliveryStatus === "delivered"
+                        id={`delivery-status-${order._id}`}
+                        name="deliveryStatus"
+                        autoComplete="off"
+                        className={`px-2 py-1 rounded text-sm ${order.deliveryStatus === "delivered"
                           ? "bg-green-500 text-white"
                           : order.deliveryStatus === "canceled"
                             ? "bg-red-500 text-white"
@@ -209,9 +219,9 @@ const Orders = () => {
                         ))}
                       </select>
                     </td>
-                    <td className="px-3 py-2 text-center border-b dark:border-gray-600 break-words max-w-[100px]">
+                    <td className="px-3 py-2 text-center border-b dark:border-gray-600">
                       <button
-                        className="px-2 py-1 bg-red-500 text-white rounded"
+                        className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-400 transition-colors"
                         onClick={() => removeOrder(order._id)}
                       >
                         Remove
@@ -223,13 +233,89 @@ const Orders = () => {
             </table>
           </div>
 
+          {/* Mobile/tablet card view */}
+          <div className="lg:hidden space-y-4 mb-4">
+            {orders.map((order) => (
+              <div key={order._id} className="border dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800/50">
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <p className="font-semibold text-sm sm:text-base">{order.name}</p>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">{order.address}</p>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">{order.phone}</p>
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {new Date(order.date).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="mb-3">
+                  <p className="text-xs font-semibold mb-1 text-gray-600 dark:text-gray-400">Items:</p>
+                  <ul className="pl-4 list-disc text-xs sm:text-sm">
+                    {order.items.map((item) => (
+                      <li key={item._id}>
+                        {item.name} - {item.quantity}x ${item.price.toFixed(2)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="flex flex-wrap gap-3 items-center justify-between text-sm mb-3">
+                  <span>Delivery: ${getDeliveryFee(order)}</span>
+                  <span className="font-bold">Total: ${order.totalAmount.toFixed(2)}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 items-center">
+                  <div className="flex items-center gap-1">
+                    {getPaymentIcon(order.paymentStatus)}
+                    <select
+                      id={`mobile-payment-status-${order._id}`}
+                      name="paymentStatus"
+                      autoComplete="off"
+                      className="border dark:border-gray-600 rounded-md px-2 py-1 bg-white dark:bg-gray-700 dark:text-gray-100 text-xs sm:text-sm"
+                      value={order.paymentStatus}
+                      onChange={(e) =>
+                        updateStatus(order._id, "paymentStatus", e.target.value)
+                      }
+                    >
+                      {paymentStatusOptions.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <select
+                    id={`mobile-delivery-status-${order._id}`}
+                    name="deliveryStatus"
+                    autoComplete="off"
+                    className={`px-2 py-1 rounded text-xs sm:text-sm ${order.deliveryStatus === "delivered"
+                      ? "bg-green-500 text-white"
+                      : order.deliveryStatus === "canceled"
+                        ? "bg-red-500 text-white"
+                        : "bg-blue-500 text-white"
+                      }`}
+                    value={order.deliveryStatus}
+                    onChange={(e) =>
+                      updateStatus(order._id, "deliveryStatus", e.target.value)
+                    }
+                  >
+                    {deliveryStatusOptions.map((option) => (
+                      <option key={option} value={option}>{option}</option>
+                    ))}
+                  </select>
+                  <button
+                    className="px-2 py-1 bg-red-500 text-white rounded text-xs sm:text-sm hover:bg-red-400 transition-colors ml-auto"
+                    onClick={() => removeOrder(order._id)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div className="flex justify-center items-center gap-2">
             {Array.from({ length: totalPages }, (_, index) => (
               <button
                 key={index}
-                className={`px-3 py-1 rounded ${currentPage === index + 1
+                className={`px-3 py-1 rounded text-sm sm:text-base transition-colors ${currentPage === index + 1
                   ? "bg-blue-500 text-white"
-                  : "bg-gray-200 dark:bg-gray-700 dark:text-gray-100"
+                  : "bg-gray-200 dark:bg-gray-700 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600"
                   }`}
                 onClick={() => handlePageChange(index + 1)}
               >

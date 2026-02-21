@@ -2,17 +2,17 @@ import { AiOutlineCalendar } from "react-icons/ai";
 
 const Newsletter = () => {
     return (
-        <div className="relative isolate overflow-hidden bg-gray-900 py-12 flex items-center justify-center">
-            <div className="grid max-w-7xl grid-cols-1 lg:grid-cols-2 gap-8 items-center px-6 lg:px-8">
+        <div className="relative isolate overflow-hidden bg-gray-900 py-10 sm:py-12 flex items-center justify-center">
+            <div className="grid max-w-7xl grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center px-4 sm:px-6 lg:px-8">
                 {/* Left Section */}
                 <div>
-                    <h2 className="text-4xl font-semibold tracking-tight text-white">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white">
                         Subscribe to our newsletter
                     </h2>
-                    <p className="mt-4 text-lg text-gray-300">
+                    <p className="mt-3 sm:mt-4 text-base sm:text-lg text-gray-300">
                         Get updates about the latest devices.
                     </p>
-                    <form className="mt-6 flex max-w-md gap-x-4">
+                    <form className="mt-4 sm:mt-6 flex flex-col sm:flex-row max-w-md gap-3 sm:gap-x-4">
                         <label htmlFor="email-address" className="sr-only">
                             Email address
                         </label>
@@ -20,13 +20,14 @@ const Newsletter = () => {
                             id="email-address"
                             name="email"
                             type="email"
+                            autoComplete="email"
                             required
                             placeholder="Enter your email"
-                            className="flex-auto rounded-md bg-white/5 px-3.5 py-2 text-base text-white outline outline-1 outline-white/10 placeholder:text-gray-500 focus:outline-indigo-500"
+                            className="flex-auto rounded-md bg-white/5 px-3.5 py-2.5 text-base text-white outline outline-1 outline-white/10 placeholder:text-gray-500 focus:outline-indigo-500"
                         />
                         <button
                             type="submit"
-                            className="flex-none rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-200"
+                            className="flex-none rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-200 transition-colors"
                         >
                             Subscribe
                         </button>
@@ -35,11 +36,11 @@ const Newsletter = () => {
 
                 {/* Right Section */}
                 <div className="flex flex-col items-center text-center">
-                    <div className="rounded-md bg-white/5 p-4 ring-1 ring-white/10">
-                        <AiOutlineCalendar aria-hidden="true" className="text-white text-6xl" />
+                    <div className="rounded-md bg-white/5 p-3 sm:p-4 ring-1 ring-white/10">
+                        <AiOutlineCalendar aria-hidden="true" className="text-white text-4xl sm:text-5xl lg:text-6xl" />
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-white">Weekly articles</h3>
-                    <p className="mt-2 text-lg text-gray-400">
+                    <h3 className="mt-3 sm:mt-4 text-base font-semibold text-white">Weekly articles</h3>
+                    <p className="mt-2 text-sm sm:text-base lg:text-lg text-gray-400">
                         Get weekly updates about the latest devices, best deals, coupons, and more.
                     </p>
                 </div>

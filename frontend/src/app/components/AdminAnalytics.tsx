@@ -231,64 +231,64 @@ const Analytics = () => {
   };
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 text-gray-800 dark:text-gray-200 min-h-screen">
+    <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 text-gray-800 dark:text-gray-200 min-h-screen">
       {/* Sales Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex flex-col">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-xl font-semibold">Sales</h3>
-              <p className="text-xl font-bold">${sales.toFixed(2)}</p>
+              <h3 className="text-lg sm:text-xl font-semibold">Sales</h3>
+              <p className="text-lg sm:text-xl font-bold">${sales.toFixed(2)}</p>
             </div>
-            <FaDollarSign className="text-blue-600 text-3xl" />
+            <FaDollarSign className="text-blue-600 text-2xl sm:text-3xl" />
           </div>
-          <div className="w-full h-48 mt-4">
+          <div className="w-full h-36 sm:h-48 mt-4">
             <Line data={salesChartData} options={salesChartOptions} />
           </div>
         </div>
 
         {/* Products and Orders */}
-        <div className="grid grid-cols-1 gap-6">
-          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
+        <div className="grid grid-cols-2 md:grid-cols-1 gap-4 sm:gap-6">
+          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6 flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-semibold">Products</h3>
-              <p className="text-2xl font-bold">{productCount}</p>
+              <h3 className="text-base sm:text-xl font-semibold">Products</h3>
+              <p className="text-xl sm:text-2xl font-bold">{productCount}</p>
             </div>
-            <FaTags className="text-yellow-600 text-4xl" />
+            <FaTags className="text-yellow-600 text-2xl sm:text-4xl" />
           </div>
-          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
+          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6 flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-semibold">Orders</h3>
-              <p className="text-2xl font-bold">{orderCount}</p>
+              <h3 className="text-base sm:text-xl font-semibold">Orders</h3>
+              <p className="text-xl sm:text-2xl font-bold">{orderCount}</p>
             </div>
-            <FaBox className="text-green-600 text-4xl" />
+            <FaBox className="text-green-600 text-2xl sm:text-4xl" />
           </div>
         </div>
 
         {/* Most Ordered Items */}
-        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
-          <h3 className="text-xl font-semibold mb-4">Most Ordered Items</h3>
-          <div className="w-full h-64 flex items-center justify-center">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6 md:col-span-2 lg:col-span-1">
+          <h3 className="text-lg sm:text-xl font-semibold mb-4">Most Ordered Items</h3>
+          <div className="w-full h-48 sm:h-64 flex items-center justify-center">
             <Doughnut data={doughnutChartData} options={pieChartOptions} />
           </div>
         </div>
       </div>
 
       {/* Order Delivery Status and Payment Status */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
-          <h3 className="text-xl font-semibold mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6">
+          <h3 className="text-lg sm:text-xl font-semibold mb-4">
             Order Delivery Status Overview
           </h3>
-          <div className="w-full h-64">
+          <div className="w-full h-48 sm:h-64">
             <Bar data={deliveryChartData} options={barChartOptions} />
           </div>
         </div>
-        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
-          <h3 className="text-xl font-semibold mb-4">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-4 sm:p-6">
+          <h3 className="text-lg sm:text-xl font-semibold mb-4">
             Order Payment Status Overview
           </h3>
-          <div className="w-full h-64 flex items-center justify-center">
+          <div className="w-full h-48 sm:h-64 flex items-center justify-center">
             <Pie data={paymentChartData} options={pieChartOptions} />
           </div>
         </div>

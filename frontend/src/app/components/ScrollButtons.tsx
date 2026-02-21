@@ -23,17 +23,17 @@ const ScrollButtons: React.FC<ScrollButtonsProps> = ({
         <>
             <button
                 onClick={() => scroll("left")}
-                className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-700 text-white p-2 rounded-full shadow-lg hover:bg-gray-600 focus:outline-none"
+                className="absolute top-1/2 left-1 sm:left-0 transform -translate-y-1/2 bg-gray-700/80 hover:bg-gray-600 text-white p-1.5 sm:p-2 rounded-full shadow-lg focus:outline-none transition-colors"
                 aria-label="Scroll left"
             >
-                <FaChevronLeft className="w-5 h-5" />
+                <FaChevronLeft className="w-3 h-3 sm:w-5 sm:h-5" />
             </button>
             <button
                 onClick={() => scroll("right")}
-                className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-700 text-white p-2 rounded-full shadow-lg hover:bg-gray-600 focus:outline-none"
+                className="absolute top-1/2 right-1 sm:right-0 transform -translate-y-1/2 bg-gray-700/80 hover:bg-gray-600 text-white p-1.5 sm:p-2 rounded-full shadow-lg focus:outline-none transition-colors"
                 aria-label="Scroll right"
             >
-                <FaChevronRight className="w-5 h-5" />
+                <FaChevronRight className="w-3 h-3 sm:w-5 sm:h-5" />
             </button>
         </>
     );

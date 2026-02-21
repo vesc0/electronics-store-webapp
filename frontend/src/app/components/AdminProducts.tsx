@@ -158,18 +158,21 @@ const Products = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <input
           type="text"
+          id="admin-product-search"
+          name="admin-product-search"
+          autoComplete="off"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search for products"
-          className="border dark:border-gray-600 rounded-md px-4 py-2 w-1/2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+          className="border dark:border-gray-600 rounded-md px-4 py-2 w-full sm:w-1/2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 text-sm sm:text-base"
         />
         <button
           onClick={() => openPopup()}
-          className="bg-gray-800 text-white hover:bg-gray-500 transition-colors px-4 py-2 rounded-md"
+          className="bg-gray-800 text-white hover:bg-gray-600 transition-colors px-4 py-2 rounded-md text-sm sm:text-base w-full sm:w-auto"
         >
           Add Product
         </button>
@@ -178,27 +181,27 @@ const Products = () => {
       {currentProducts.length === 0 ? (
         <p className="text-center">No products found.</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {currentProducts.map((product) => (
-            <div key={product._id} className="border dark:border-gray-700 rounded-lg p-4 text-center dark:bg-gray-800/50">
+            <div key={product._id} className="border dark:border-gray-700 rounded-lg p-3 sm:p-4 text-center dark:bg-gray-800/50 hover:shadow-md transition-shadow">
               <img
                 src={product.imageUrl}
                 alt={product.name}
-                className="w-full h-32 object-contain mb-2"
+                className="w-full h-24 sm:h-32 object-contain mb-2"
               />
-              <h3 className="font-bold">{product.name}</h3>
-              <p>{product.category}</p>
-              <p>${product.price.toFixed(2)}</p>
+              <h3 className="font-bold text-sm sm:text-base truncate">{product.name}</h3>
+              <p className="text-sm">{product.category}</p>
+              <p className="text-sm sm:text-base">${product.price.toFixed(2)}</p>
               <div className="flex justify-center gap-2 mt-2">
                 <button
                   onClick={() => openPopup(product)}
-                  className="bg-gray-800 text-white hover:bg-gray-500 transition-colors px-2 py-1 rounded"
+                  className="bg-gray-800 text-white hover:bg-gray-600 transition-colors px-2 py-1 rounded text-xs sm:text-sm"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => handleProductDelete(product._id)}
-                  className="bg-red-600 text-white hover:bg-red-400 transition-colors px-2 py-1 rounded"
+                  className="bg-red-600 text-white hover:bg-red-400 transition-colors px-2 py-1 rounded text-xs sm:text-sm"
                 >
                   Delete
                 </button>
@@ -212,17 +215,17 @@ const Products = () => {
         <button
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
           disabled={currentPage === 1}
-          className="px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded"
+          className="px-3 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded text-sm sm:text-base hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
         >
           Previous
         </button>
-        <p>
+        <p className="text-sm sm:text-base">
           Page {currentPage} of {totalPages}
         </p>
         <button
           onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
           disabled={currentPage === totalPages}
-          className="px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded"
+          className="px-3 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded text-sm sm:text-base hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
         >
           Next
         </button>
@@ -241,6 +244,9 @@ const Products = () => {
               {error && <div className="text-red-500 text-center">{error}</div>}
               <input
                 type="text"
+                id="product-name"
+                name="product-name"
+                autoComplete="off"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={24}
@@ -249,6 +255,9 @@ const Products = () => {
               />
               <input
                 type="text"
+                id="product-category"
+                name="product-category"
+                autoComplete="off"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 maxLength={15}
@@ -257,6 +266,9 @@ const Products = () => {
               />
               <input
                 type="number"
+                id="product-price"
+                name="product-price"
+                autoComplete="off"
                 value={price}
                 onChange={(e) => setPrice(Number(e.target.value))}
                 min="0"
@@ -265,11 +277,10 @@ const Products = () => {
                 className="block w-full border dark:border-gray-600 rounded-md px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
               />
               <div
-                className={`relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-                  isDragOver
+                className={`relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${isDragOver
                     ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                     : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
-                }`}
+                  }`}
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                 onDragLeave={() => setIsDragOver(false)}
@@ -283,6 +294,8 @@ const Products = () => {
                 <input
                   ref={fileInputRef}
                   type="file"
+                  id="product-image"
+                  name="product-image"
                   accept="image/*"
                   onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
                   className="hidden"

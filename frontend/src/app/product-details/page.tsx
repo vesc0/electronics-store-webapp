@@ -70,9 +70,9 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
   return (
     <div>
       <Navbar />
-      <div className="p-6 mt-14">
+      <div className="px-4 sm:px-6 lg:px-8 mt-14 sm:mt-16 py-4 sm:py-6">
         {/* Breadcrumb Navigation */}
-        <div className="text-sm text-gray-600 dark:text-gray-400 mb-6 text-center">
+        <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 text-center">
           <p>
             <span className="font-bold">Home</span> &gt;{" "}
             <span className="font-bold">{product.category}</span> &gt;{" "}
@@ -81,42 +81,41 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
         </div>
 
         {/* Main Product Section */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8">
+        <div className="flex flex-col md:flex-row items-center justify-center gap-6 sm:gap-8">
           {/* Left: Large product image */}
           <div className="w-full md:w-1/2 flex justify-center">
             <img
               src={product.imageUrl}
               alt={product.name}
-              className="max-w-full h-auto object-contain"
-              style={{ maxHeight: "400px" }}
+              className="max-w-full h-auto object-contain max-h-[250px] sm:max-h-[350px] md:max-h-[400px]"
             />
           </div>
           {/* Right: Product details card (without image) */}
-          <div className="w-full md:w-1/3">
+          <div className="w-full sm:w-2/3 md:w-1/3">
             <ProductCard
               _id={product._id}
               name={product.name}
               category={product.category}
               price={product.price}
               imageUrl={product.imageUrl}
-              hideImage={true} // Tells ProductCard not to render the image
+              hideImage={true}
             />
           </div>
         </div>
 
         {/* Similar Products Section */}
-        <div className="mt-10 mb-10">
-          <h2 className="text-xl font-semibold mb-4 text-center">
+        <div className="mt-8 sm:mt-10 mb-8 sm:mb-10">
+          <h2 className="text-lg sm:text-xl font-semibold mb-4 text-center">
             Similar Products
           </h2>
           <div className="relative">
             {/* Horizontal scroll container */}
             <div
               id="similar-products-container"
-              className="flex overflow-x-auto gap-4 px-4 scrollbar-hide"
+              className="flex overflow-x-auto gap-3 sm:gap-4 px-4 scrollbar-hide"
             >
               {similarProducts.map((similarProduct) => (
-                <div key={similarProduct._id} className="min-w-[250px] flex-shrink-0">
+                <div key={similarProduct._id} className="min-w-[180px] sm:min-w-[220px] md:min-w-[250px] flex-shrink-0">
                   <ProductCard
                     _id={similarProduct._id}
                     name={similarProduct.name}

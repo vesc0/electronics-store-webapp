@@ -26,7 +26,7 @@ const AdminPage = () => {
   }, [router]);
 
   if (!isAuthenticated) {
-    return <div className="mt-20">Redirecting to Login...</div>;
+    return <div className="mt-20 text-center">Redirecting to Login...</div>;
   }
 
   const renderSection = () => {
@@ -49,8 +49,10 @@ const AdminPage = () => {
         activeSection={activeSection}
       />
 
-      <div className="flex-grow overflow-y-auto scrollbar-hide bg-gray-100 dark:bg-gray-950">
-        {renderSection()}
+      <div className="flex-grow overflow-y-auto scrollbar-hide bg-gray-100 dark:bg-gray-950 w-full md:w-auto">
+        <div className="pt-12 md:pt-0">
+          {renderSection()}
+        </div>
       </div>
     </div>
   );
