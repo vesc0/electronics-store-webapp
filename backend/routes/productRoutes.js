@@ -1,94 +1,88 @@
 const express = require('express');
-const Product = require('../models/ProductModel');
 const router = express.Router();
 const authAdmin = require('../middlewares/authAdminMiddleware');
-const crypto = require("crypto");
+const productService = require('../services/productService');
 
-// Protected route with authAdmin
-router.get('/cloudinary-signature', authAdmin, (req, res) => {
+// Protected route with authAdmin — Cloudinary signature
+router.get('/cloudinary-signature', authAdmin, (req, res, next) => {
   try {
-    const timestamp = Math.round(new Date().getTime() / 1000);
-    const paramsToSign = {
-      timestamp,
-      upload_preset: 'product_images',
-    };
-
-    const signature = crypto
-      .createHash('sha256')
-      .update(
-        Object.entries(paramsToSign)
-          .sort()
-          .map(([key, value]) => `${key}=${value}`)
-          .join('&') + process.env.CLOUDINARY_API_SECRET
-      )
-      .digest('hex');
-
-    res.json({ signature, timestamp });
+    const result = productService.generateCloudinarySignature();
+    res.json(result);
   } catch (error) {
-    console.error("Error generating signature:", error);
-    res.status(500).json({ error: 'Failed to generate signature' });
+    next(error);
   }
 });
 
 // Public routes
-router.get('/', async (req, res) => {
+
+// GET /api/products — supports pagination, filtering, sorting, search
+// Query params: page, limit, category, search, sort (price-asc, price-desc, name-asc, name-desc)
+router.get('/', async (req, res, next) => {
   try {
-    const products = await Product.find();
-    res.json(products);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch products' });
+    const { page, limit, category, search, sort } = req.query;
+    const result = await productService.getProducts({ page, limit, category, search, sort });
+    res.json(result);
+  } catch (error) {
+    next(error);
   }
 });
 
-router.get('/:id', async (req, res) => {
-  const { id } = req.params;
+// GET /api/products/categories — get all distinct categories
+router.get('/categories', async (req, res, next) => {
   try {
-    const product = await Product.findById(id);
+    const categories = await productService.getCategories();
+    res.json(categories);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/:id', async (req, res, next) => {
+  try {
+    const product = await productService.getProductById(req.params.id);
     if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+      return res.status(404).json({ message: 'Product not found' });
     }
     res.json(product);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch product' });
+  } catch (error) {
+    next(error);
   }
 });
 
-router.get('/category/:category', async (req, res) => {
+router.get('/category/:category', async (req, res, next) => {
   try {
-    const products = await Product.find({ category: req.params.category });
+    const products = await productService.getProductsByCategory(req.params.category);
     res.json(products);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch similar products' });
+  } catch (error) {
+    next(error);
   }
 });
 
 // Protected routes with authAdmin
-router.post('/', authAdmin, async (req, res) => {
-  const { name, category, price, imageUrl } = req.body;
+router.post('/', authAdmin, async (req, res, next) => {
   try {
-    const newProduct = new Product({ name, category, price, imageUrl });
-    await newProduct.save();
-    res.json(newProduct);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to add product' });
+    const newProduct = await productService.createProduct(req.body);
+    res.status(201).json(newProduct);
+  } catch (error) {
+    next(error);
   }
 });
 
-router.put('/:id', authAdmin, async (req, res) => {
+router.put('/:id', authAdmin, async (req, res, next) => {
   try {
-    const updatedProduct = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updatedProduct = await productService.updateProduct(req.params.id, req.body);
     res.json(updatedProduct);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to update product' });
+  } catch (error) {
+    next(error);
   }
 });
 
-router.delete('/:id', authAdmin, async (req, res) => {
+router.delete('/:id', authAdmin, async (req, res, next) => {
   try {
-    await Product.findByIdAndDelete(req.params.id);
+    await productService.deleteProduct(req.params.id);
     res.json({ message: 'Product deleted' });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to delete product' });
+  } catch (error) {
+    next(error);
   }
 });
 

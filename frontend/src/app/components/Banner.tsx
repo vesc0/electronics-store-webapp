@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from 'next/image';
-import gadgetsImage from '../assets/gadgets-neon.png';
+import gadgetsImage from '@/app/assets/gadgets-neon.png';
 
 const Banner = () => {
     return (

@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import { FaCloudUploadAlt, FaSpinner } from "react-icons/fa";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 interface Product {
   _id: string;
@@ -22,19 +25,22 @@ const Products = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const itemsPerPage = 8;
 
   useEffect(() => {
     axios
-      .get("http://localhost:5000/api/products")
-      .then((response) => setProducts(response.data))
+      .get(`${API_URL}/api/products`)
+      .then((response) => setProducts(response.data.products || response.data))
       .catch((error) => console.error("Error fetching products:", error));
   }, []);
 
   const handleProductDelete = (productId: string) => {
     axios
-      .delete(`http://localhost:5000/api/products/${productId}`, { withCredentials: true })
+      .delete(`${API_URL}/api/products/${productId}`, { withCredentials: true })
       .then(() => {
         setProducts(products.filter((p) => p._id !== productId));
       })
@@ -67,11 +73,11 @@ const Products = () => {
     // If the product is being edited make a PUT, if not make a POST request
     const apiCall = editingProduct
       ? axios.put(
-        `http://localhost:5000/api/products/${editingProduct._id}`,
+        `${API_URL}/api/products/${editingProduct._id}`,
         productData,
         { withCredentials: true },
       )
-      : axios.post("http://localhost:5000/api/products", productData,
+      : axios.post(`${API_URL}/api/products`, productData,
         { withCredentials: true });
 
     // If editing, update product, if not add a new one to the array
@@ -122,19 +128,20 @@ const Products = () => {
 
   const handleImageUpload = async (file: File) => {
     try {
+      setIsUploading(true);
       const response = await axios.get(
-        "http://localhost:5000/api/products/cloudinary-signature",
+        `${API_URL}/api/products/cloudinary-signature`,
         { withCredentials: true },
       );
 
-      const { signature, timestamp } = response.data;
+      const { signature, timestamp, apiKey } = response.data;
 
       const formData = new FormData();
       formData.append("file", file);
       formData.append("upload_preset", "product_images");
       formData.append("timestamp", timestamp);
       formData.append("signature", signature);
-      formData.append("api_key", "531999378434348");
+      formData.append("api_key", apiKey);
 
       const uploadResponse = await axios.post(
         "https://api.cloudinary.com/v1_1/di1iro2u2/image/upload",
@@ -145,6 +152,8 @@ const Products = () => {
     } catch (error) {
       console.error("Error uploading image:", error);
       alert("Failed to upload image. Please try again.");
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -156,7 +165,7 @@ const Products = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search for products"
-          className="border rounded-md px-4 py-2 w-1/2"
+          className="border dark:border-gray-600 rounded-md px-4 py-2 w-1/2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
         />
         <button
           onClick={() => openPopup()}
@@ -171,7 +180,7 @@ const Products = () => {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {currentProducts.map((product) => (
-            <div key={product._id} className="border rounded-lg p-4 text-center">
+            <div key={product._id} className="border dark:border-gray-700 rounded-lg p-4 text-center dark:bg-gray-800/50">
               <img
                 src={product.imageUrl}
                 alt={product.name}
@@ -203,7 +212,7 @@ const Products = () => {
         <button
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
           disabled={currentPage === 1}
-          className="px-4 py-2 bg-gray-200 rounded"
+          className="px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded"
         >
           Previous
         </button>
@@ -213,7 +222,7 @@ const Products = () => {
         <button
           onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
           disabled={currentPage === totalPages}
-          className="px-4 py-2 bg-gray-200 rounded"
+          className="px-4 py-2 bg-gray-200 dark:bg-gray-700 dark:text-gray-100 rounded"
         >
           Next
         </button>
@@ -221,7 +230,7 @@ const Products = () => {
 
       {isPopupOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50">
-          <div className="bg-white p-6 rounded-lg w-11/12 max-w-md">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-11/12 max-w-md">
             <button
               onClick={closePopup}
               className="text-red-500 text-right w-full mb-3"
@@ -236,7 +245,7 @@ const Products = () => {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={24}
                 placeholder="Product name"
-                className="block w-full border rounded-md px-4 py-2"
+                className="block w-full border dark:border-gray-600 rounded-md px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
               />
               <input
                 type="text"
@@ -244,7 +253,7 @@ const Products = () => {
                 onChange={(e) => setCategory(e.target.value)}
                 maxLength={15}
                 placeholder="Product category"
-                className="block w-full border rounded-md px-4 py-2"
+                className="block w-full border dark:border-gray-600 rounded-md px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
               />
               <input
                 type="number"
@@ -253,14 +262,46 @@ const Products = () => {
                 min="0"
                 max="9999"
                 placeholder="Product price"
-                className="block w-full border rounded-md px-4 py-2"
+                className="block w-full border dark:border-gray-600 rounded-md px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
               />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
-                className="block w-full border rounded-md px-4 py-2"
-              />
+              <div
+                className={`relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                  isDragOver
+                    ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                    : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                }`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(false);
+                  const file = e.dataTransfer.files[0];
+                  if (file && file.type.startsWith("image/")) handleImageUpload(file);
+                }}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => e.target.files && handleImageUpload(e.target.files[0])}
+                  className="hidden"
+                />
+                {isUploading ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <FaSpinner className="text-3xl text-gray-400 animate-spin" />
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Uploading...</p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-2">
+                    <FaCloudUploadAlt className="text-3xl text-gray-400 dark:text-gray-500" />
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">Click to upload</span> or drag and drop
+                    </p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">PNG, JPG, WEBP up to 10MB</p>
+                  </div>
+                )}
+              </div>
 
               {imageUrl && (
                 <img

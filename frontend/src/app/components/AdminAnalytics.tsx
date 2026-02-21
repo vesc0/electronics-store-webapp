@@ -5,32 +5,42 @@ import axios from "axios";
 import { Bar, Pie, Line, Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler, } from "chart.js";
 import { FaDollarSign, FaBox, FaTags } from "react-icons/fa";
-import { parseCookies } from "nookies";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler);
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+interface OrderedItem {
+  name: string;
+  quantity: number;
+}
+
+interface OrderStatusData {
+  delivered: number;
+  canceled: number;
+  processing: number;
+}
+
+interface PaymentStatusData {
+  paid: number;
+  failed: number;
+  awaiting: number;
+}
 
 const Analytics = () => {
   const [sales, setSales] = useState<number>(0);
   const [last7DaysSales, setLast7DaysSales] = useState<number[]>([]);
   const [orderCount, setOrderCount] = useState<number>(0);
   const [productCount, setProductCount] = useState<number>(0);
-  const [mostOrderedItems, setMostOrderedItems] = useState<any[]>([]);
-  const [orderStatusData, setOrderStatusData] = useState<any>({});
-  const [paymentStatusData, setPaymentStatusData] = useState<any>({});
+  const [mostOrderedItems, setMostOrderedItems] = useState<OrderedItem[]>([]);
+  const [orderStatusData, setOrderStatusData] = useState<OrderStatusData>({ delivered: 0, canceled: 0, processing: 0 });
+  const [paymentStatusData, setPaymentStatusData] = useState<PaymentStatusData>({ paid: 0, failed: 0, awaiting: 0 });
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // Get token
-    const getToken = () => parseCookies().token;
-
-    if (!getToken) {
-      console.error("Unauthorized: Please log in as admin.");
-      return;
-    }
-
     // Fetch Analytics Data
     axios
-      .get("http://localhost:5000/api/analytics", { withCredentials: true },)
+      .get(`${API_URL}/api/analytics`, { withCredentials: true })
       .then((response) => {
         const data = response.data;
 
@@ -72,7 +82,6 @@ const Analytics = () => {
           const canvas = context.chart.canvas;
           const ctx = canvas.getContext("2d");
 
-          // Define the gradient (from top to bottom)
           const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
           gradient.addColorStop(0, "rgba(59, 131, 246, 0.48)"); // Start color (top)
           gradient.addColorStop(1, "rgba(228, 228, 228, 0)");   // End color (bottom)
@@ -132,12 +141,12 @@ const Analytics = () => {
   };
 
   const paymentChartData = {
-    labels: ["Payed", "Failed", "Awaiting"],
+    labels: ["Paid", "Failed", "Awaiting"],
     datasets: [
       {
         label: "Orders",
         data: [
-          paymentStatusData?.payed || 0,
+          paymentStatusData?.paid || 0,
           paymentStatusData?.failed || 0,
           paymentStatusData?.awaiting || 0,
         ],
@@ -148,12 +157,12 @@ const Analytics = () => {
   };
 
   const doughnutChartData = {
-    labels: (mostOrderedItems || []).map((item: { name: string }) => item.name),
+    labels: (mostOrderedItems || []).map((item: OrderedItem) => item.name),
     datasets: [
       {
         label: "Ordered",
         data: (mostOrderedItems || []).map(
-          (item: { quantity: number }) => item.quantity
+          (item: OrderedItem) => item.quantity
         ),
         backgroundColor: [
           "#10B981",
@@ -222,10 +231,10 @@ const Analytics = () => {
   };
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 text-gray-800 min-h-screen">
+    <div className="space-y-6 p-6 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 text-gray-800 dark:text-gray-200 min-h-screen">
       {/* Sales Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6 flex flex-col">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-xl font-semibold">Sales</h3>
@@ -240,14 +249,14 @@ const Analytics = () => {
 
         {/* Products and Orders */}
         <div className="grid grid-cols-1 gap-6">
-          <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
+          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
             <div>
               <h3 className="text-xl font-semibold">Products</h3>
               <p className="text-2xl font-bold">{productCount}</p>
             </div>
             <FaTags className="text-yellow-600 text-4xl" />
           </div>
-          <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
+          <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6 flex items-center justify-between">
             <div>
               <h3 className="text-xl font-semibold">Orders</h3>
               <p className="text-2xl font-bold">{orderCount}</p>
@@ -257,7 +266,7 @@ const Analytics = () => {
         </div>
 
         {/* Most Ordered Items */}
-        <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4">Most Ordered Items</h3>
           <div className="w-full h-64 flex items-center justify-center">
             <Doughnut data={doughnutChartData} options={pieChartOptions} />
@@ -267,7 +276,7 @@ const Analytics = () => {
 
       {/* Order Delivery Status and Payment Status */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4">
             Order Delivery Status Overview
           </h3>
@@ -275,7 +284,7 @@ const Analytics = () => {
             <Bar data={deliveryChartData} options={barChartOptions} />
           </div>
         </div>
-        <div className="bg-gray-400 bg-opacity-30 backdrop-blur-md shadow-lg rounded-lg p-6">
+        <div className="bg-gray-400 bg-opacity-30 dark:bg-gray-800 dark:bg-opacity-60 backdrop-blur-md shadow-lg rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4">
             Order Payment Status Overview
           </h3>

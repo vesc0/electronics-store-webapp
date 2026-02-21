@@ -1,68 +1,47 @@
 const express = require('express');
 const router = express.Router();
-const Order = require('../models/OrderModel');
 const authAdmin = require('../middlewares/authAdminMiddleware');
 const validateOrder = require('../middlewares/validateOrderMiddleware');
+const orderService = require('../services/orderService');
 
-router.post('/', validateOrder , async (req, res) => {
+router.post('/', validateOrder, async (req, res, next) => {
   try {
     const { items, name, address, phone, email, totalAmount } = req.body;
-
-    const newOrder = new Order({
-      items,
-      name,
-      address,
-      phone,
-      email,
-      totalAmount,
-    });
-
-    await newOrder.save();
-
+    await orderService.createOrder({ items, name, address, phone, email, totalAmount });
     res.status(201).json({ message: 'Order placed successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Error placing order', error });
+    next(error);
   }
 });
 
 // Protected routes with authAdmin
-router.get('/', authAdmin, async (req, res) => {
+// GET /api/orders — supports pagination and search
+// Query params: page, limit, search
+router.get('/', authAdmin, async (req, res, next) => {
   try {
-    const orders = await Order.find();
-    res.json(orders);
+    const { page, limit, search } = req.query;
+    const result = await orderService.getOrders({ page, limit, search });
+    res.json(result);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
-router.delete('/:id', authAdmin, async (req, res) => {
+router.delete('/:id', authAdmin, async (req, res, next) => {
   try {
-    const order = await Order.findByIdAndDelete(req.params.id);
-    if (!order) return res.status(404).json({ message: 'Order not found' });
+    await orderService.deleteOrder(req.params.id);
     res.json({ message: 'Order deleted successfully' });
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+  } catch (error) {
+    next(error);
   }
 });
 
-router.patch('/:id', authAdmin, async (req, res) => {
+router.patch('/:id', authAdmin, async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const updateFields = req.body;
-
-    const updatedOrder = await Order.findByIdAndUpdate(
-      id,
-      { $set: updateFields },
-      { new: true }
-    );
-
-    if (!updatedOrder) {
-      return res.status(404).json({ message: 'Order not found' });
-    }
-
+    const updatedOrder = await orderService.updateOrder(req.params.id, req.body);
     res.json({ message: 'Order updated successfully', updatedOrder });
   } catch (error) {
-    res.status(500).json({ message: 'Error updating order', error });
+    next(error);
   }
 });
 

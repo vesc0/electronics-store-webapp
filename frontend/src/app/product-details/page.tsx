@@ -3,7 +3,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { Metadata } from "next";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 interface Product {
   _id: string;
@@ -38,7 +39,7 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
   try {
     // Fetch the main product details
     const productResponse = await axios.get(
-      `http://localhost:5000/api/products/${id}`
+      `${API_URL}/api/products/${id}`
     );
 
     // Check that data exists
@@ -49,7 +50,7 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
 
     // Fetch similar products based on the product category
     const similarResponse = await axios.get(
-      `http://localhost:5000/api/products/category/${product.category}`
+      `${API_URL}/api/products/category/${product.category}`
     );
     similarProducts = similarResponse.data.filter(
       (p: Product) => p._id !== id
@@ -71,7 +72,7 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
       <Navbar />
       <div className="p-6 mt-14">
         {/* Breadcrumb Navigation */}
-        <div className="text-sm text-gray-600 mb-6 text-center">
+        <div className="text-sm text-gray-600 dark:text-gray-400 mb-6 text-center">
           <p>
             <span className="font-bold">Home</span> &gt;{" "}
             <span className="font-bold">{product.category}</span> &gt;{" "}
@@ -125,14 +126,6 @@ const ProductDetails = async ({ searchParams }: ProductDetailsProps) => {
                   />
                 </div>
               ))}
-            </div>
-
-            {/* Navigation Arrows (display only; no click behavior) */}
-            <div className="absolute top-1/2 left-0 transform -translate-y-1/2">
-            <FaChevronLeft className="w-5 h-5" />
-            </div>
-            <div className="absolute top-1/2 right-0 transform -translate-y-1/2">
-            <FaChevronRight className="w-5 h-5" />
             </div>
           </div>
         </div>

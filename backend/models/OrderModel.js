@@ -20,7 +20,7 @@ const orderSchema = new mongoose.Schema({
   },
   paymentStatus: {
     type: String,
-    enum: ['awaiting', 'payed', 'failed'],
+    enum: ['awaiting', 'paid', 'failed'],
     default: 'awaiting',
   },
   deliveryStatus: {
@@ -29,5 +29,11 @@ const orderSchema = new mongoose.Schema({
     default: 'processing',
   },
 });
+
+// Indexes for common queries
+orderSchema.index({ date: -1 });
+orderSchema.index({ paymentStatus: 1 });
+orderSchema.index({ deliveryStatus: 1 });
+orderSchema.index({ name: 1 });
 
 module.exports = mongoose.model('Order', orderSchema);

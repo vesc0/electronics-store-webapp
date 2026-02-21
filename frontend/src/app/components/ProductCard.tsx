@@ -32,12 +32,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleAddToCart = () => {
     setIsAdding(true);
-    setTimeout(() => {
-      addToCart({ _id, name, price, quantity: 1, image: imageUrl });
-      setIsAdding(false);
-      setIsAdded(true);
-      setTimeout(() => setIsAdded(false), 1000);
-    }, 1000);
+    addToCart({ _id, name, price, quantity: 1, image: imageUrl });
+    setIsAdding(false);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 1000);
   };
 
   const navigateToDetails = () => {
@@ -45,7 +43,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center p-4 border rounded-lg shadow-md hover:border-black">
+    <div className="flex flex-col items-center p-4 border dark:border-gray-700 rounded-lg shadow-md hover:border-black dark:hover:border-white dark:bg-gray-800/50">
       {!hideImage && (
         <img
           src={imageUrl}
@@ -60,14 +58,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
       >
         {name}
       </h2>
-      <p className="text-gray-600 mb-1 text-center">{category}</p>
+      <p className="text-gray-600 dark:text-gray-400 mb-1 text-center">{category}</p>
       <p className="text-black-600 font-bold mb-2 text-center">${price}</p>
       <button
         onClick={handleAddToCart}
         disabled={isAdding || isAdded}
-        className={`bg-gray-800 text-white px-6 py-2 rounded-lg flex items-center justify-center hover:bg-gray-500 transition-colors ${
-          (isAdding || isAdded) && 'opacity-50 cursor-not-allowed'
-        }`}
+        className={`bg-gray-800 text-white px-6 py-2 rounded-lg flex items-center justify-center hover:bg-gray-500 transition-colors ${(isAdding || isAdded) && 'opacity-50 cursor-not-allowed'
+          }`}
       >
         {isAdding ? (
           <FaSpinner className="animate-spin" />

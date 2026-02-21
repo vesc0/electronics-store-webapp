@@ -14,8 +14,9 @@ const AdminPage = () => {
   const router = useRouter();
 
   useEffect(() => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
     axios
-      .get("http://localhost:5000/api/admin", { withCredentials: true })
+      .get(`${API_URL}/api/admin`, { withCredentials: true })
       .then(() => {
         setIsAuthenticated(true);
       })
@@ -48,7 +49,7 @@ const AdminPage = () => {
         activeSection={activeSection}
       />
 
-      <div className="flex-grow overflow-y-auto scrollbar-hide bg-gray-100">
+      <div className="flex-grow overflow-y-auto scrollbar-hide bg-gray-100 dark:bg-gray-950">
         {renderSection()}
       </div>
     </div>

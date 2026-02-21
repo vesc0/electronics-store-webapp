@@ -3,13 +3,16 @@ const mongoose = require('mongoose');
 const app = require('../server');            
 const Order = require('../models/OrderModel'); 
 const Product = require('../models/ProductModel');
+const dotenv = require('dotenv');
+
+dotenv.config();
 
 let testProduct; // Will hold a product to use in order tests
 
 // Setup & teardown hooks
 beforeAll(async () => {
-  const dbUri = process.env.MONGO_URI;
-  await mongoose.connect(dbUri, { useNewUrlParser: true, useUnifiedTopology: true });
+  const dbUri = process.env.MONGO_TEST_URI || process.env.MONGO_URI;
+  await mongoose.connect(dbUri);
 
   // Create a test product
   testProduct = new Product({
@@ -50,10 +53,10 @@ describe('Integration Test - Order Creation', () => {
     expect(response.body.message).toBe('Order placed successfully');
 
     // Verify order is saved in the database
-    const savedOrder = await Order.findOne({ email: 'dejan@test.com' });
+    const savedOrder = await Order.findOne({ email: 'test@test.com' });
     expect(savedOrder).not.toBeNull();
-    expect(savedOrder.name).toBe('Dejan Veselinovic');
-    expect(savedOrder.totalAmount).toBe(100); // 50 (price) * 2 (quantity)
+    expect(savedOrder.name).toBe('Name Test');
+    expect(savedOrder.totalAmount).toBe(105); // 50 (price) * 2 (quantity) + 5 (delivery fee, since 100 >= 19)
   });
 
   it('should return 400 if product does not exist', async () => {

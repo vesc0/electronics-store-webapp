@@ -56,7 +56,7 @@ const validateOrder = async (req, res, next) => {
         });
 
         // Add delivery fee if necessary
-        if(totalAmount < 19) {
+        if (totalAmount < 19) {
             totalAmount += 5;
         }
 
@@ -67,7 +67,7 @@ const validateOrder = async (req, res, next) => {
         // Pass control to the next middleware
         next();
     } catch (error) {
-        res.status(500).json({ message: 'Error validating or processing the order', error });
+        next(error);
     }
 };
 

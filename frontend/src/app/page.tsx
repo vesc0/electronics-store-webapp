@@ -1,10 +1,12 @@
 import axios from "axios";
 import ProductCard from "./components/ProductCard";
 import Navbar from "./components/Navbar";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Footer from "./components/Footer";
 import Newsletter from "./components/Newsletter";
 import Banner from "./components/Banner";
+import ScrollButtons from "./components/ScrollButtons";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 interface Product {
   _id: string;
@@ -20,10 +22,10 @@ const Home = async () => {
 
   try {
     const [accessoriesRes, sensorsRes] = await Promise.all([
-      axios.get<Product[]>("http://localhost:5000/api/products/category/Accessories"),
-      axios.get<Product[]>("http://localhost:5000/api/products/category/Sensors"),
+      axios.get<Product[]>(`${API_URL}/api/products/category/Accessories`),
+      axios.get<Product[]>(`${API_URL}/api/products/category/Sensors`),
     ]);
-
+    
     accessories = accessoriesRes.data;
     sensors = sensorsRes.data;
   } catch (error) {
@@ -50,16 +52,7 @@ const Home = async () => {
             </div>
           ))}
         </div>
-        <button
-          className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-gray-700 text-white p-2 rounded-full shadow-lg hover:bg-gray-600 focus:outline-none"
-        >
-          <FaChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-gray-700 text-white p-2 rounded-full shadow-lg hover:bg-gray-600 focus:outline-none"
-        >
-          <FaChevronRight className="w-5 h-5" />
-        </button>
+        <ScrollButtons scrollContainerId={`${categoryLabel}-scroll`} />
       </div>
     </div>
   );
